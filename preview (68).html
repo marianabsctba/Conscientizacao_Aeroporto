@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Be Safe Academy | Terminal Zero</title>
+<style>
+  :root{
+    --bg:#060914;
+    --panel:#0b1020;
+    --panel2:#11182c;
+    --line:rgba(255,255,255,.13);
+    --text:#eef3ff;
+    --muted:#9eacc7;
+    --gold:#f6c65b;
+    --cyan:#65e7ff;
+    --red:#ff4d62;
+    --green:#4ade80;
+    --orange:#fb923c;
+    --shadow:0 24px 80px rgba(0,0,0,.48);
+    --radius:24px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(101,231,255,.18), transparent 30%),
+      radial-gradient(circle at 85% 10%, rgba(246,198,91,.13), transparent 28%),
+      linear-gradient(180deg,#030613 0%,#08111f 45%,#040713 100%);
+  }
+
+  .grain:before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  }
+
+  .app{position:relative;z-index:1;min-height:100vh}
+  .screen{display:none;min-height:100vh;padding:24px}
+  .screen.active{display:block}
+  .hero{
+    min-height:calc(100vh - 48px);
+    display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:stretch;
+  }
+  .hero-card,.glass{
+    background:linear-gradient(180deg,rgba(17,24,44,.84),rgba(5,10,25,.82));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(18px);
+  }
+  .hero-card{position:relative;overflow:hidden;padding:34px;display:flex;flex-direction:column;justify-content:space-between}
+  .hero-card:after{
+    content:"";position:absolute;inset:0;z-index:-1;opacity:.32;
+    background:url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80") center/cover;
+  }
+  .hero-card:before{
+    content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,6,19,.98),rgba(3,6,19,.72),rgba(3,6,19,.24));z-index:-1;
+  }
+  .badge{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(246,198,91,.35);color:var(--gold);padding:8px 12px;border-radius:999px;background:rgba(246,198,91,.08);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:clamp(38px,6vw,84px);line-height:.92;margin:22px 0 14px;letter-spacing:-.06em}
+  .lead{font-size:clamp(16px,2vw,22px);line-height:1.45;color:#dbe7ff;max-width:800px}
+  .mini{color:var(--muted);font-size:13px;line-height:1.55}
+  .form-card{padding:26px;display:flex;flex-direction:column;gap:16px}
+  .field{display:flex;flex-direction:column;gap:8px}
+  label{font-size:12px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.12em}
+  input,select,textarea{
+    width:100%;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);color:var(--text);
+    border-radius:16px;padding:14px 15px;font-size:16px;outline:none;
+  }
+
+  select option{
+    background:#0b1020;
+    color:#eef3ff;
+  }
+  input:focus,select:focus{border-color:rgba(101,231,255,.72);box-shadow:0 0 0 4px rgba(101,231,255,.12)}
+  button{
+    border:0;border-radius:16px;padding:13px 16px;font-weight:900;cursor:pointer;color:#06101b;background:var(--gold);
+    box-shadow:0 14px 28px rgba(246,198,91,.18);transition:.18s transform,.18s filter;
+  }
+  button:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  button.secondary{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line);box-shadow:none}
+  button.danger{background:var(--red);color:white}
+  .topbar{
+    position:sticky;top:0;z-index:5;margin:-24px -24px 20px;padding:14px 24px;
+    background:rgba(3,6,19,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{font-weight:950;letter-spacing:-.04em}
+  .brand span{color:var(--gold)}
+  .hud{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:8px 11px;background:rgba(255,255,255,.05);font-size:12px;color:#d9e5ff}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+  .col-4{grid-column:span 4}.col-5{grid-column:span 5}.col-7{grid-column:span 7}.col-8{grid-column:span 8}.col-12{grid-column:span 12}
+  .card{background:linear-gradient(180deg,rgba(17,24,44,.88),rgba(8,13,29,.88));border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+  .card h2,.card h3{margin:0 0 10px;letter-spacing:-.03em}
+  .card p{color:#c7d3eb;line-height:1.55}
+  .photo{min-height:260px;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line);background:#111}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block;min-height:260px}
+  .caption{position:absolute;left:14px;bottom:14px;right:14px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px;font-size:12px;color:#eaf2ff;backdrop-filter:blur(12px)}
+  .lesson-list{display:grid;gap:12px;margin-top:14px}
+  .lesson-item{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.04)}
+  .num{width:28px;height:28px;border-radius:10px;background:rgba(101,231,255,.14);display:grid;place-items:center;color:var(--cyan);font-weight:950;flex:0 0 28px}
+  .progress{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold),var(--green));transition:.4s}
+  .case-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .case-title{font-size:clamp(28px,4vw,48px);line-height:1;margin:0;letter-spacing:-.05em}
+  .scenario{display:grid;grid-template-columns:.85fr 1.15fr;gap:18px;align-items:start}
+  .device{
+    background:#0c0f18;border:1px solid var(--line);border-radius:28px;padding:14px;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .phone-wrap{
+    position:relative;
+    max-width:350px;
+    margin:auto;
+    padding:12px;
+    border-radius:54px;
+    background:linear-gradient(145deg,#1f2937,#020617 55%,#475569);
+    box-shadow:
+      0 34px 70px rgba(0,0,0,.62),
+      inset 0 0 0 2px rgba(255,255,255,.08),
+      inset 0 0 0 6px rgba(0,0,0,.88);
+  }
+  .phone-wrap:before,
+  .phone-wrap:after{
+    content:"";
+    position:absolute;
+    background:#05070b;
+    border-radius:8px;
+    opacity:.95;
+  }
+  .phone-wrap:before{
+    left:-3px;
+    top:122px;
+    width:5px;
+    height:78px;
+  }
+  .phone-wrap:after{
+    right:-3px;
+    top:170px;
+    width:5px;
+    height:106px;
+  }
+  .phone{
+    position:relative;
+    border:3px solid rgba(255,255,255,.08);
+    border-radius:44px;
+    background:#05070b;
+    min-height:640px;
+    overflow:hidden;
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.07),
+      inset 0 0 34px rgba(255,255,255,.035);
+  }
+  .phone:before{
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(circle at 30% 10%, rgba(255,255,255,.14), transparent 18%),
+      linear-gradient(120deg, rgba(255,255,255,.14), transparent 18%, transparent 78%, rgba(255,255,255,.08));
+    opacity:.42;
+    z-index:4;
+  }
+  .phone-top{
+    position:absolute;
+    z-index:6;
+    top:10px;
+    left:0;
+    right:0;
+    height:34px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    pointer-events:none;
+  }
+  .notch{
+    width:112px;
+    height:32px;
+    background:#000;
+    border-radius:999px;
+    box-shadow:0 2px 8px rgba(0,0,0,.75), inset 0 0 0 1px rgba(255,255,255,.05);
+    position:relative;
+  }
+  .notch:after{
+    content:"";
+    position:absolute;
+    right:18px;
+    top:11px;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:radial-gradient(circle,#1e3a8a,#020617 65%);
+  }
+  .statusbar{
+    position:absolute;
+    z-index:5;
+    top:12px;
+    left:20px;
+    right:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:12px;
+    font-weight:800;
+    color:#f8fafc;
+    pointer-events:none;
+  }
+  .status-icons{
+    display:flex;
+    gap:5px;
+    align-items:center;
+  }
+  .battery-icon{
+    width:22px;
+    height:10px;
+    border:1.5px solid #f8fafc;
+    border-radius:3px;
+    position:relative;
+  }
+  .battery-icon:before{
+    content:"";
+    position:absolute;
+    right:-4px;
+    top:2px;
+    width:2px;
+    height:4px;
+    background:#f8fafc;
+    border-radius:0 2px 2px 0;
+  }
+  .battery-icon:after{
+    content:"";
+    position:absolute;
+    left:2px;
+    top:2px;
+    width:5px;
+    height:4px;
+    background:#fb7185;
+    border-radius:2px;
+  }
+  .phone-body{
+    position:relative;
+    padding:58px 16px 26px;
+    background:
+      radial-gradient(circle at 30% 0%, rgba(101,231,255,.18), transparent 32%),
+      linear-gradient(180deg,#111827,#020617 86%);
+    min-height:640px;
+  }
+  .home-indicator{
+    position:absolute;
+    bottom:9px;
+    left:50%;
+    transform:translateX(-50%);
+    width:120px;
+    height:5px;
+    border-radius:999px;
+    background:rgba(255,255,255,.76);
+    z-index:7;
+  }
+  .ios-card{
+    background:rgba(255,255,255,.085);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:22px;
+    padding:13px;
+    box-shadow:0 12px 28px rgba(0,0,0,.18);
+    backdrop-filter:blur(16px);
+  }
+  .ios-title{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .ios-title h3{margin:0;font-size:22px;letter-spacing:-.04em}
+  .ios-toggle{
+    width:44px;height:26px;border-radius:999px;background:#34c759;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);
+  }
+  .ios-toggle:after{
+    content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;
+  }
+
+  .ios-back{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:#60a5fa;
+    font-weight:800;
+    font-size:13px;
+    margin-bottom:10px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .ios-subtitle{
+    color:#94a3b8;
+    font-size:12px;
+    margin:-6px 0 12px;
+  }
+  .wifi-row{
+    cursor:pointer;
+    transition:.18s transform,.18s border-color,.18s background;
+  }
+  .wifi-row:hover{
+    transform:translateY(-1px);
+    border-color:rgba(96,165,250,.45);
+    background:rgba(255,255,255,.09);
+  }
+  .wifi-info{
+    width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid rgba(96,165,250,.7);
+    color:#93c5fd;
+    font-weight:950;
+    font-size:13px;
+    flex:0 0 22px;
+  }
+  .detail-list{
+    display:grid;
+    gap:10px;
+    margin-top:12px;
+  }
+  .detail-item{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px;
+    border-radius:14px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.09);
+    font-size:13px;
+  }
+  .detail-item span:first-child{
+    color:#94a3b8;
+  }
+  .detail-item strong{
+    text-align:right;
+    color:#e5eefc;
+  }
+  .risk-chip{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:6px 9px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:900;
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .risk-high{background:rgba(255,77,98,.16);color:#fecdd3;border-color:rgba(255,77,98,.34)}
+  .risk-med{background:rgba(251,146,60,.16);color:#fed7aa;border-color:rgba(251,146,60,.34)}
+  .risk-low{background:rgba(74,222,128,.13);color:#bbf7d0;border-color:rgba(74,222,128,.30)}
+  .ios-note{
+    margin-top:12px;
+    padding:12px;
+    border-radius:16px;
+    background:rgba(96,165,250,.10);
+    border:1px solid rgba(96,165,250,.22);
+    color:#dbeafe;
+    font-size:12px;
+    line-height:1.45;
+  }
+  .browser-bar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:999px;
+    padding:9px 12px;
+    font-size:12px;
+    color:#dbeafe;
+    margin-bottom:12px;
+  }
+  .lock-dot{
+    width:9px;height:9px;border-radius:50%;
+    background:#fb7185;
+    box-shadow:0 0 0 4px rgba(251,113,133,.13);
+    flex:0 0 9px;
+  }
+  .portal-input{
+    width:100%;
+    padding:11px 12px;
+    border-radius:13px;
+    border:1px solid rgba(255,255,255,.13);
+    background:rgba(255,255,255,.07);
+    color:#cbd5e1;
+    margin-bottom:8px;
+    font-size:13px;
+  }
+
+  .wifi-row,.portal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:16px;margin-bottom:10px;background:rgba(255,255,255,.05)}
+  .wifi-row strong{font-size:14px}
+  .wifi-row small{color:var(--muted)}
+  .signal{color:var(--cyan);font-weight:900}
+  .options{display:grid;gap:12px}
+  .option{
+    text-align:left;background:rgba(255,255,255,.055);color:var(--text);border:1px solid var(--line);box-shadow:none;border-radius:18px;padding:15px;
+    min-height:78px;line-height:1.35;display:flex;align-items:center;
+  }
+  .option:hover{border-color:rgba(246,198,91,.48)}
+  .option.selected{outline:3px solid rgba(246,198,91,.22);border-color:var(--gold)}
+  .feedback{
+    display:none;margin-top:14px;border-radius:18px;padding:15px;border:1px solid var(--line);background:rgba(255,255,255,.055);line-height:1.52;color:#d9e5ff;
+  }
+  .feedback.show{display:block}
+  .feedback.good{border-color:rgba(74,222,128,.48);background:rgba(74,222,128,.08)}
+  .feedback.bad{border-color:rgba(255,77,98,.48);background:rgba(255,77,98,.08)}
+  .terminal{background:#05070b;border:1px solid rgba(101,231,255,.22);border-radius:18px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;color:#c8f7ff;max-height:260px;overflow:auto}
+  .terminal b{color:var(--gold)}
+  .kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+  .float-help{
+    position:fixed;right:18px;bottom:18px;z-index:10;display:flex;flex-direction:column;gap:10px;align-items:flex-end;
+  }
+  .toast{
+    max-width:350px;background:rgba(7,12,28,.95);border:1px solid rgba(246,198,91,.3);border-radius:18px;padding:13px;box-shadow:var(--shadow);
+    color:#eaf2ff;font-size:13px;display:none;
+  }
+  .toast.show{display:block;animation:pop .25s ease-out}
+  @keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .modal.show{display:flex}
+  .modal-box{max-width:760px;width:100%;background:linear-gradient(180deg,#11182c,#070b18);border:1px solid var(--line);border-radius:26px;padding:24px;box-shadow:var(--shadow);max-height:88vh;overflow:auto}
+  .final-score{font-size:64px;line-height:1;font-weight:950;letter-spacing:-.06em}
+  .hardening{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .check{padding:13px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04)}
+  .certificate-preview{display:none;margin-top:16px}
+  canvas{max-width:100%;border-radius:18px;border:1px solid var(--line)}
+  .cursor-money{position:fixed;pointer-events:none;z-index:999;width:26px;height:26px;opacity:.8;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+  .boarding{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;
+  }
+  .flight{background:#0a0d15;border:1px solid rgba(246,198,91,.25);border-radius:14px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .flight strong{color:var(--gold)}
+  .small-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+  @media(max-width:980px){
+    .hero,.scenario{grid-template-columns:1fr}
+    .col-4,.col-5,.col-7,.col-8,.col-12{grid-column:span 12}
+    .grid{grid-template-columns:1fr}
+    .topbar{position:relative;margin:-24px -24px 20px}
+    .hud{width:100%}
+    .phone-wrap{max-width:330px}
+    .phone{min-height:610px}
+    .phone-body{min-height:610px}
+    .hardening{grid-template-columns:1fr}
+    .boarding{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body class="grain">
+<div class="app">
+  <div id="start" class="screen active">
+    <div class="hero">
+      <section class="hero-card">
+        <div>
+          <div class="badge">Be Safe Academy • Awareness Cinematográfico</div>
+          <h1>Terminal Zero</h1>
+          <p class="lead">Você está em viagem. Bateria baixa, Wi‑Fi gratuito, hotel elegante, tomada salvadora e gente curiosa demais olhando sua tela. A internet pública não quer seu bem... ela só parece educada.</p>
+          <div class="boarding">
+            <div class="flight"><strong>BS-404</strong><br>Gate 13<br>BOARDING</div>
+            <div class="flight"><strong>VPN</strong><br>Status: off<br>Risco subindo</div>
+            <div class="flight"><strong>BAT</strong><br>8%<br>Pressão real</div>
+          </div>
+        </div>
+        <p class="mini">Treinamento de conscientização sobre Wi‑Fi público, captive portal, USB charging, shoulder surfing e segurança em hotel/aeroporto. Proibido confiar em placa bonita e rede com nome simpático.</p>
+      </section>
+
+      <aside class="glass form-card">
+        <div class="photo">
+          <img src="https://images.unsplash.com/photo-1513026705753-bc3fffca8bf4?auto=format&fit=crop&w=1000&q=80" alt="Aeroporto real com passageiros e painel de voos">
+          <div class="caption">Ambiente público, pressão, distração e decisões ruins com cara de conveniência.</div>
+        </div>
+        <div class="field">
+          <label>Nome do passageiro</label>
+          <input id="studentName" placeholder="Digite seu nome para embarcar" autocomplete="name">
+        </div>
+        <div class="field">
+          <label>Destino</label>
+          <select id="destination">
+            <option>Congresso de Segurança - Lisboa</option>
+            <option>Reunião Executiva - São Paulo</option>
+            <option>Treinamento Técnico - Brasília</option>
+            <option>Evento Corporativo - Bogotá</option>
+          </select>
+        </div>
+        <button onclick="startCourse()">Iniciar embarque seguro</button>
+        <button class="secondary" onclick="openHelp()">Glossário rápido</button>
+        <p class="mini">Seu progresso fica salvo neste navegador/dispositivo. Se trocar de navegador, o aeroporto finge que nunca te viu.</p>
+      </aside>
+    </div>
+  </div>
+
+  <div id="lesson" class="screen">
+    <div class="topbar">
+      <div class="brand">Terminal <span>Zero</span></div>
+      <div class="hud">
+        <div class="pill">Passageiro: <span id="hudName">-</span></div>
+        <div class="pill">Etapa: Aulinha</div>
+        <div class="pill">Som: <span id="soundState">ativo</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="col-7 card">
+        <h2>Antes dos casos: como investigar sem sair clicando igual protagonista de incidente</h2>
+        <p>Você não precisa ser paranoico. Precisa ser minimamente desconfiado, que é o nome bonito para sobrevivência digital em local público.</p>
+        <div class="lesson-list">
+          <div class="lesson-item"><div class="num">1</div><div><strong>Rede pública não é “terra de ninguém”.</strong><br><span class="mini">Confira nome oficial com o estabelecimento, use VPN quando permitido, evite serviços sensíveis e desative conexão automática.</span></div></div>
+          <div class="lesson-item"><div class="num">2</div><div><strong>Captive portal bonito também mente.</strong><br><span class="mini">Domínio estranho, HTTP, coleta de CPF/cartão/senha corporativa e login social desnecessário são sinais de golpe com crachá.</span></div></div>
+          <div class="lesson-item"><div class="num">3</div><div><strong>USB público é conveniência com advogado embutido.</strong><br><span class="mini">Prefira tomada AC, power bank próprio ou bloqueador de dados. Se o celular pedir confiança, transferência ou debug... cancele.</span></div></div>
+          <div class="lesson-item"><div class="num">4</div><div><strong>Shoulder surfing não precisa de hacker genial.</strong><br><span class="mini">Basta uma câmera, reflexo no vidro, pessoa atrás na fila ou notebook aberto com planilha sensível.</span></div></div>
+          <div class="lesson-item"><div class="num">5</div><div><strong>Hotel não é extensão segura da empresa.</strong><br><span class="mini">Wi‑Fi de hotel, business center, TV smart, impressora compartilhada e “brindes tecnológicos” precisam de critério.</span></div></div>
+        </div>
+        <div class="small-actions">
+          <button onclick="goCase()">Entendi. Agora posso investigar</button>
+          <button class="secondary" onclick="toggleMute()">Mute</button>
+        </div>
+      </div>
+      <div class="col-5 card">
+        <div class="photo">
+          <img src="https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=1000&q=80" alt="Pessoa usando celular real">
+          <div class="caption">Celular real, decisão real, risco real. O golpe geralmente veste roupa de comodidade.</div>
+        </div>
+        <div class="terminal" style="margin-top:14px">
+          <b>briefing:</b> investigar antes de conectar<br>
+          <b>regra:</b> escolher a ação mais segura em cada cena<br>
+          <b>aprovação:</b> 70% ou mais<br>
+          <b>certificado:</b> PNG liberado apenas se aprovado<br>
+          <b>dica:</b> resposta óbvia demais costuma ser armadilha com perfume de marketing
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="caseScreen" class="screen">
+    <div class="topbar">
+      <div class="brand">Terminal <span>Zero</span></div>
+      <div class="hud">
+        <div class="pill">Caso <span id="caseNum">1</span>/6</div>
+        <div class="pill">Score: <span id="scoreNow">0</span></div>
+        <div class="pill">Bateria: <span id="battery">8%</span></div>
+        <div class="pill">Stress: <span id="stress">baixo</span></div>
+      </div>
+    </div>
+
+    <div class="case-header">
+      <div>
+        <h2 id="caseTitle" class="case-title"></h2>
+        <p id="caseSubtitle" class="lead"></p>
+      </div>
+      <button class="secondary" onclick="openHelp()">Glossário</button>
+    </div>
+
+    <div class="scenario">
+      <div class="device">
+        <div id="visualArea"></div>
+      </div>
+      <div class="card">
+        <h3>O que você faz?</h3>
+        <p id="casePrompt"></p>
+        <div id="options" class="options"></div>
+        <div id="feedback" class="feedback"></div>
+        <div class="small-actions">
+          <button id="nextBtn" style="display:none" onclick="nextCase()">Próximo caso</button>
+          <button class="secondary" onclick="showClue()">Verificar contexto</button>
+          <button class="secondary" onclick="toggleMute()">Mute</button>
+        </div>
+        <div id="clue" class="terminal" style="display:none;margin-top:14px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="final" class="screen">
+    <div class="topbar">
+      <div class="brand">Terminal <span>Zero</span></div>
+      <div class="hud"><div class="pill">Resultado final</div></div>
+    </div>
+    <div class="grid">
+      <div class="col-7 card">
+        <h2>Hardening do viajante digital</h2>
+        <p>Antes de comemorar, revise o kit básico de sobrevivência. Porque a vida é curta demais para entregar sessão corporativa no Wi‑Fi “VIP_LOUNGE_GRATIS_OFICIAL_2”.</p>
+        <div class="hardening">
+          <div class="check">Usar VPN corporativa quando aplicável.</div>
+          <div class="check">Desativar auto-join em redes Wi‑Fi.</div>
+          <div class="check">Preferir dados móveis em operações sensíveis.</div>
+          <div class="check">Usar tomada AC ou power bank próprio.</div>
+          <div class="check">Não aceitar “confiar neste computador” em USB público.</div>
+          <div class="check">Usar película de privacidade em viagem.</div>
+          <div class="check">Bloquear tela sempre que se afastar.</div>
+          <div class="check">Evitar imprimir documentos sensíveis em hotel.</div>
+          <div class="check">Validar portal e domínio antes de login.</div>
+          <div class="check">Levar adaptador/bloqueador de dados USB.</div>
+        </div>
+      </div>
+      <div class="col-5 card">
+        <h2>Seu resultado</h2>
+        <div class="final-score"><span id="finalPct">0</span>%</div>
+        <p id="finalMsg"></p>
+        <div class="progress"><div id="finalBar" class="bar"></div></div>
+        <div class="small-actions">
+          <button id="certBtn" onclick="generateCertificate()" style="display:none">Baixar certificado PNG</button>
+          <button class="secondary" onclick="restart()">Refazer desafio</button>
+        </div>
+        <div class="certificate-preview" id="certPreview">
+          <canvas id="certCanvas" width="1400" height="980"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="float-help">
+  <div id="toast" class="toast"></div>
+  <button class="secondary" onclick="openHelp()">?</button>
+</div>
+
+<div id="helpModal" class="modal" onclick="closeHelp(event)">
+  <div class="modal-box">
+    <h2>Glossário de sobrevivência</h2>
+    <p><strong>Captive portal:</strong> página de login exibida antes de liberar uma rede Wi‑Fi. Pode ser legítima ou falsa.</p>
+    <p><strong>Evil twin:</strong> rede Wi‑Fi falsa com nome parecido com uma rede real para induzir conexão.</p>
+    <p><strong>Juice Jacking:</strong> risco de usar USB público para carga e permitir transferência/abuso de dados.</p>
+    <p><strong>BadUSB/HID:</strong> dispositivo que se apresenta como teclado ou periférico e executa ações indevidas.</p>
+    <p><strong>Shoulder surfing:</strong> observação direta/indireta de tela, senha, teclado, crachá ou documento.</p>
+    <p><strong>Auto-join:</strong> recurso que reconecta automaticamente em redes conhecidas. Conveniente, até virar atalho para problema.</p>
+    <button onclick="document.getElementById('helpModal').classList.remove('show')">Fechar</button>
+  </div>
+</div>
+
+<script>
+const caseSalt = 58;
+const caseBlob = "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";
+function decodeCases(){
+  const raw = atob(caseBlob);
+  const bytes = new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++) bytes[i] = raw.charCodeAt(i) ^ caseSalt;
+  return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+}
+const cases = decodeCases();
+const corrects = cases.map(c => c.answer);
+
+let state = {
+  name:"",
+  idx:0,
+  score:0,
+  answered:false,
+  selected:null,
+  muted:false
+};
+
+function beep(freq=600, dur=0.06){
+  if(state.muted) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.frequency.value=freq; o.type="sine"; o.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(.05,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+    o.start(); o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+
+function startCourse(){
+  const name = document.getElementById("studentName").value.trim();
+  if(!name){
+    toast("Passageiro sem nome não embarca. Até o Wi‑Fi falso pede identificação, mas aqui é por um motivo decente.");
+    beep(180, .12);
+    return;
+  }
+  state.name = name;
+  localStorage.setItem("terminalZeroName", name);
+  document.getElementById("hudName").textContent = name;
+  showScreen("lesson");
+  beep(740,.08);
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function goCase(){
+  state.idx=0; state.score=0; state.answered=false; state.selected=null;
+  showScreen("caseScreen");
+  renderCase();
+}
+
+function renderCase(){
+  const c = cases[state.idx];
+  state.answered=false; state.selected=null;
+  document.getElementById("caseNum").textContent = state.idx+1;
+  document.getElementById("scoreNow").textContent = state.score;
+  document.getElementById("battery").textContent = Math.max(1,8-state.idx) + "%";
+  document.getElementById("stress").textContent = ["baixo","moderado","irritante","alto","diretoria ligando","quase comitê de crise"][state.idx];
+  document.getElementById("caseTitle").textContent = c.title;
+  document.getElementById("caseSubtitle").textContent = c.subtitle;
+  document.getElementById("casePrompt").textContent = c.prompt;
+  document.getElementById("feedback").className = "feedback";
+  document.getElementById("feedback").innerHTML = "";
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("clue").style.display = "none";
+  document.getElementById("clue").textContent = c.clue;
+  renderVisual(c);
+  renderOptions(c);
+  beep(520,.05);
+}
+
+function renderVisual(c){
+  const area = document.getElementById("visualArea");
+  if(c.visual==="wifi"){
+    area.innerHTML = `<div class="phone-wrap"><div class="phone">
+      <div class="statusbar"><span>09:41</span><span class="status-icons">▰▰▰ 5G <span class="battery-icon"></span></span></div>
+      <div class="phone-top"><div class="notch"></div></div>
+      <div class="phone-body" id="phoneBody">
+        ${wifiListScreen()}
+        <div class="home-indicator"></div>
+      </div>
+    </div></div>`;
+    window.inspectWifi = inspectWifi;
+    window.backWifi = backWifi;
+  } else if(c.visual==="portal"){
+    area.innerHTML = `<div class="phone-wrap"><div class="phone">
+      <div class="statusbar"><span>09:46</span><span class="status-icons">Wi‑Fi <span class="battery-icon"></span></span></div>
+      <div class="phone-top"><div class="notch"></div></div>
+      <div class="phone-body" id="phoneBody">
+        ${portalScreen()}
+        <div class="home-indicator"></div>
+      </div>
+    </div></div>`;
+    window.portalDetails = portalDetails;
+    window.portalBack = portalBack;
+  } else {
+    area.innerHTML = `<div class="photo"><img src="${c.img}" alt="Imagem real do cenário"><div class="caption">${c.subtitle}</div></div>
+    <div class="terminal" style="margin-top:14px">observação: avalie contexto, procedência, canal oficial, exposição visual e permissões solicitadas.</div>`;
+  }
+}
+
+const wifiNetworks = [
+  {
+    ssid:"AIRPORT_FREE_WIFI",
+    sub:"Aberta • sinal forte",
+    risk:"alto",
+    security:"Nenhuma",
+    autojoin:"Disponível",
+    portal:"airport-fast-login.net",
+    certificate:"Não aplicável antes do portal",
+    notes:"Nome genérico, rede aberta e portal fora de domínio oficial. Pode ser evil twin."
+  },
+  {
+    ssid:"AIRPORT_WIFI_OFFICIAL",
+    sub:"Portal • sinal médio",
+    risk:"médio",
+    security:"WPA2/Portal",
+    autojoin:"Desativável",
+    portal:"wifi.aeroporto.example",
+    certificate:"Válido, mas precisa confirmar canal oficial",
+    notes:"Parece mais plausível, mas ainda exige confirmação física do SSID/domínio antes de login."
+  },
+  {
+    ssid:"VIP_LOUNGE_FREE",
+    sub:"Aberta • sinal forte",
+    risk:"alto",
+    security:"Nenhuma",
+    autojoin:"Disponível",
+    portal:"vip-lounge-connect.co",
+    certificate:"Certificado DV genérico",
+    notes:"Nome sedutor, rede aberta e domínio genérico. Conveniência com cheiro de golpe."
+  },
+  {
+    ssid:"Airport_Free_5Ghz",
+    sub:"Aberta • sinal médio",
+    risk:"alto",
+    security:"Nenhuma",
+    autojoin:"Disponível",
+    portal:"login-airport-free.net",
+    certificate:"Domínio não validado",
+    notes:"SSID parecido com oficial, mas sem autenticação e com domínio suspeito."
+  }
+];
+
+function riskClass(risk){
+  if(risk==="alto") return "risk-high";
+  if(risk==="médio") return "risk-med";
+  return "risk-low";
+}
+
+function wifiListScreen(){
+  return `<div class="ios-card">
+    <div class="ios-title"><h3>Wi‑Fi</h3><div class="ios-toggle"></div></div>
+    <div class="ios-subtitle">Toque em uma rede para investigar detalhes, como segurança, portal e risco.</div>
+    ${wifiNetworks.map((n,i)=>`
+      <div class="wifi-row" onclick="inspectWifi(${i})">
+        <div><strong>${n.ssid}</strong><br><small>${n.sub}</small></div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="signal">${i===1?'▰▰':'▰▰▰'}</span><span class="wifi-info">i</span></div>
+      </div>`).join("")}
+  </div>
+  <div class="terminal" style="margin-top:12px">auto-join: enabled<br>vpn: disconnected<br>dns: unknown<br>gate: 13</div>`;
+}
+
+function inspectWifi(i){
+  const n = wifiNetworks[i];
+  const body = document.getElementById("phoneBody");
+  body.innerHTML = `<div class="ios-card">
+    <div class="ios-back" onclick="backWifi()">‹ Wi‑Fi</div>
+    <div class="ios-title"><h3>${n.ssid}</h3><span class="risk-chip ${riskClass(n.risk)}">risco ${n.risk}</span></div>
+    <div class="detail-list">
+      <div class="detail-item"><span>Segurança</span><strong>${n.security}</strong></div>
+      <div class="detail-item"><span>Auto-join</span><strong>${n.autojoin}</strong></div>
+      <div class="detail-item"><span>Portal</span><strong>${n.portal}</strong></div>
+      <div class="detail-item"><span>Certificado</span><strong>${n.certificate}</strong></div>
+      <div class="detail-item"><span>Tipo de risco</span><strong>${n.risk==="alto"?"Evil twin / coleta":n.risk==="médio"?"Validar origem":"Baixo"}</strong></div>
+    </div>
+    <div class="ios-note">${n.notes}<br><br><strong>Boa prática:</strong> confirmar SSID oficial em fonte confiável, desativar auto-join e evitar credenciais sensíveis em rede pública.</div>
+  </div>
+  <div class="home-indicator"></div>`;
+  beep(620,.04);
+}
+
+function backWifi(){
+  const body = document.getElementById("phoneBody");
+  body.innerHTML = `${wifiListScreen()}<div class="home-indicator"></div>`;
+  beep(520,.04);
+}
+
+function portalScreen(){
+  return `<div class="ios-card">
+    <div class="browser-bar"><span class="lock-dot"></span><span>airport-fast-login.net</span></div>
+    <div class="ios-title"><h3>Airport Connect</h3><span class="kbd">Safari</span></div>
+    <input class="portal-input" value="CPF obrigatório" readonly>
+    <input class="portal-input" value="E-mail corporativo obrigatório" readonly>
+    <input class="portal-input" value="Senha obrigatória" readonly>
+    <input class="portal-input" value="Cartão para verificação" readonly>
+    <button class="secondary" style="width:100%;margin-top:4px" onclick="portalDetails()">Investigar página</button>
+  </div>
+  <div class="terminal" style="margin-top:12px">url: airport-fast-login.net<br>https: certificado não validado<br>coleta: excessiva</div>`;
+}
+
+function portalDetails(){
+  const body = document.getElementById("phoneBody");
+  body.innerHTML = `<div class="ios-card">
+    <div class="ios-back" onclick="portalBack()">‹ Safari</div>
+    <div class="ios-title"><h3>Detalhes do portal</h3><span class="risk-chip risk-high">risco alto</span></div>
+    <div class="detail-list">
+      <div class="detail-item"><span>Domínio</span><strong>airport-fast-login.net</strong></div>
+      <div class="detail-item"><span>HTTPS</span><strong>Não confirma legitimidade</strong></div>
+      <div class="detail-item"><span>Coleta</span><strong>CPF, senha, cartão</strong></div>
+      <div class="detail-item"><span>Problema</span><strong>Dados excessivos</strong></div>
+      <div class="detail-item"><span>Decisão</span><strong>Não preencher</strong></div>
+    </div>
+    <div class="ios-note"><strong>Captive portal</strong> é a página de entrada do Wi‑Fi. O problema aqui é pedir credenciais e cartão para algo que deveria exigir coleta mínima.</div>
+  </div>
+  <div class="home-indicator"></div>`;
+  beep(620,.04);
+}
+
+function portalBack(){
+  const body = document.getElementById("phoneBody");
+  body.innerHTML = `${portalScreen()}<div class="home-indicator"></div>`;
+  beep(520,.04);
+}
+
+function shuffleWithIndex(arr){
+  return arr.map((v,i)=>({v,i,sort:Math.random()})).sort((a,b)=>a.sort-b.sort);
+}
+
+function renderOptions(c){
+  const wrap = document.getElementById("options");
+  wrap.innerHTML = "";
+  shuffleWithIndex(c.options).forEach(item=>{
+    const btn = document.createElement("button");
+    btn.className="option";
+    btn.textContent = item.v.text;
+    btn.onclick = () => answer(item.i, btn);
+    wrap.appendChild(btn);
+  });
+}
+
+function answer(originalIndex, btn){
+  if(state.answered) return;
+  state.answered = true;
+  state.selected = originalIndex;
+  document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+  btn.classList.add("selected");
+  const c = cases[state.idx];
+  const ok = originalIndex === corrects[state.idx];
+  if(ok) state.score++;
+  document.getElementById("scoreNow").textContent = state.score;
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback show " + (ok ? "good" : "bad");
+  fb.innerHTML = `<strong>${ok ? "Decisão mais correta." : "Decisão insuficiente."}</strong><br>${c.options[originalIndex].feedback}<br><br><strong>Conduta mais segura:</strong> ${c.options[corrects[state.idx]].feedback}`;
+  document.getElementById("nextBtn").style.display = "inline-block";
+  beep(ok?880:220, ok?.08:.15);
+}
+
+function showClue(){
+  const clue = document.getElementById("clue");
+  clue.style.display = clue.style.display === "none" ? "block" : "none";
+  beep(660,.04);
+}
+
+function nextCase(){
+  if(state.idx < cases.length-1){
+    state.idx++;
+    renderCase();
+  } else {
+    finish();
+  }
+}
+
+function finish(){
+  showScreen("final");
+  const pct = Math.round((state.score / cases.length) * 100);
+  document.getElementById("finalPct").textContent = pct;
+  document.getElementById("finalBar").style.width = pct + "%";
+  const pass = pct >= 70;
+  document.getElementById("certBtn").style.display = pass ? "inline-block" : "none";
+  document.getElementById("finalMsg").innerHTML = pass
+    ? `Aprovado. Você sobreviveu ao aeroporto, ao hotel e ao USB sedutor. <strong>${state.score}/${cases.length}</strong> decisões corretas.`
+    : `Ainda não foi desta vez. Você acertou <strong>${state.score}/${cases.length}</strong>. Refazer é melhor do que entregar credencial no carpete do hotel.`;
+  beep(pass?960:200,.2);
+}
+
+function generateCertificate(){
+  const canvas = document.getElementById("certCanvas");
+  const ctx = canvas.getContext("2d");
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const grad = ctx.createLinearGradient(0,0,w,h);
+  grad.addColorStop(0,"#07111f"); grad.addColorStop(.52,"#101a32"); grad.addColorStop(1,"#05070d");
+  ctx.fillStyle=grad; ctx.fillRect(0,0,w,h);
+
+  ctx.strokeStyle="#f6c65b"; ctx.lineWidth=10; ctx.strokeRect(38,38,w-76,h-76);
+  ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=2; ctx.strokeRect(70,70,w-140,h-140);
+
+  for(let i=0;i<90;i++){
+    ctx.fillStyle=`rgba(101,231,255,${Math.random()*0.08})`;
+    ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h,Math.random()*2+1,0,Math.PI*2);ctx.fill();
+  }
+
+  ctx.fillStyle="#f6c65b"; ctx.font="bold 34px Segoe UI"; ctx.textAlign="center";
+  ctx.fillText("BE SAFE ACADEMY",w/2,150);
+  ctx.fillStyle="#eef3ff"; ctx.font="900 78px Segoe UI";
+  ctx.fillText("Certificado de Conclusão",w/2,250);
+  ctx.fillStyle="#c7d3eb"; ctx.font="28px Segoe UI";
+  ctx.fillText("concedido a",w/2,315);
+  ctx.fillStyle="#ffffff"; ctx.font="bold 54px Segoe UI";
+  ctx.fillText(state.name || "Passageiro",w/2,390);
+
+  ctx.font="28px Arial";
+  wrapText(ctx,"por concluir o treinamento Terminal Zero - Operações Seguras em Aeroporto, Hotel e Wi‑Fi Público, demonstrando competências em validação de contexto, prevenção contra captive portals maliciosos, uso seguro de energia USB, privacidade visual e hardening do viajante digital.",w/2,455,920,42);
+
+  const pct = Math.round((state.score / cases.length) * 100);
+  ctx.fillStyle="#65e7ff"; ctx.font="bold 34px Segoe UI";
+  ctx.fillText(`Aproveitamento: ${pct}%`,w/2,650);
+
+  ctx.fillStyle="#f6c65b"; ctx.beginPath(); ctx.arc(1120,700,86,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#07111f"; ctx.font="900 30px Segoe UI"; ctx.fillText("70%+",1120,692); ctx.font="bold 20px Segoe UI"; ctx.fillText("APROVADO",1120,724);
+
+  ctx.fillStyle="#eef3ff"; ctx.font="32px 'Segoe Script', cursive";
+  ctx.fillText("Mariana BS - Instrutora",430,790);
+  ctx.font="24px Segoe UI"; ctx.fillStyle="#c7d3eb";
+  ctx.fillText("Mariana BS - Cybersecurity Engineer",430,830);
+  ctx.textAlign="right";
+  ctx.fillText(new Date().toLocaleDateString("pt-BR"),1120,815);
+  ctx.font="18px Segoe UI"; ctx.fillText("Hash visual: TZ-" + Math.random().toString(16).slice(2,10).toUpperCase(),1120,850);
+
+  document.getElementById("certPreview").style.display="block";
+  const link = document.createElement("a");
+  link.download = `certificado-terminal-zero-${(state.name||"aluno").replace(/\s+/g,"-").toLowerCase()}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+function wrapText(ctx,text,x,y,maxWidth,lineHeight){
+  const words=text.split(" "); let line="";
+  for(let n=0;n<words.length;n++){
+    const test=line+words[n]+" ";
+    if(ctx.measureText(test).width>maxWidth && n>0){
+      ctx.fillText(line,x,y); line=words[n]+" "; y+=lineHeight;
+    } else line=test;
+  }
+  ctx.fillText(line,x,y);
+}
+
+function restart(){
+  state.idx=0; state.score=0; state.answered=false;
+  showScreen("start");
+}
+
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),4200);
+}
+
+function openHelp(){document.getElementById("helpModal").classList.add("show");}
+function closeHelp(e){if(e.target.id==="helpModal") e.currentTarget.classList.remove("show");}
+function toggleMute(){
+  state.muted=!state.muted;
+  document.getElementById("soundState").textContent=state.muted?"mudo":"ativo";
+  toast(state.muted?"Som desativado. O aeroporto continua julgando em silêncio.":"Som ativado.");
+}
+
+document.addEventListener("mousemove", e=>{
+  let m=document.querySelector(".cursor-money");
+  if(!m){
+    m=document.createElement("div");m.className="cursor-money";m.innerHTML="✈️";document.body.appendChild(m);
+  }
+  m.style.left=(e.clientX+12)+"px";m.style.top=(e.clientY+12)+"px";
+});
+
+window.addEventListener("load",()=>{
+  const saved = localStorage.getItem("terminalZeroName");
+  if(saved) document.getElementById("studentName").value=saved;
+});
+</script>
+</body>
+</html>
